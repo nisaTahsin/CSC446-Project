@@ -21,24 +21,24 @@ class Event:
         self.cancelled = True
 
 
-class Engine:
+class Scheduler:
     def __init__(self):
-        self.now = 0.0                      # simulation clock (ms)
+        self.current_time = 0.0             # simulation clock (ms)
         self._heap = []                     # entries: (time, seq, Event)
         self._seq = itertools.count()       # tie-breaker for equal times
         self._stopped = False
         self.events_processed = 0
 
     def schedule(self, delay, callback, *args):
-        """Run callback(*args) `delay` ms from now. Returns the Event."""
+        """Run callback(*args) `delay` ms from current time. Returns the Event."""
         if delay < 0:
             raise ValueError(f"Cannot schedule in the past (delay={delay})")
-        return self.schedule_at(self.now + delay, callback, *args)
+        return self.schedule_at(self.current_time + delay, callback, *args)
 
     def schedule_at(self, time, callback, *args):
         """Run callback(*args) at absolute time `time`. Returns the Event."""
-        if time < self.now:
-            raise ValueError(f"Cannot schedule in the past ({time} < {self.now})")
+        if time < self.current_time:
+            raise ValueError(f"Cannot schedule in the past ({time} < {self.current_time})")
         ev = Event(time, callback, args)
         # seq makes equal-time events fire in the order they were scheduled,
         # and stops heapq from ever trying to compare Event objects.
@@ -56,13 +56,13 @@ class Engine:
         while self._heap and not self._stopped:
             time, _, ev = self._heap[0]
             if until is not None and time > until:
-                self.now = until
+                self.current_time = until
                 return
             heapq.heappop(self._heap)
             if ev.cancelled:
                 continue
-            self.now = time                 # clock jumps to the event
+            self.current_time = time                 # clock jumps to the event
             self.events_processed += 1
             ev.callback(*ev.args)
         if until is not None and not self._stopped:
-            self.now = until
+            self.current_time = until
