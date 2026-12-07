@@ -7,6 +7,7 @@ class Packet:
         self.service_time = 0.0  # Cumulative time spent being processed
         self.departure_time = None # Time packet leaves the entire network
         self.routing_history = []  # Nodes visited by this packet
+        self.service_times = {}    # node_id -> pre-drawn service time (for CRN)
 
     def enter_node(self, node_id):
         self.current_node = node_id
