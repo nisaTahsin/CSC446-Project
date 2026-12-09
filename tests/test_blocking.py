@@ -23,3 +23,15 @@ def test_node2_blocks_when_node3_full():
     assert n2.blocked_cores == 0
     assert n2.completions_blocked == 2
     assert n2.total_blocked_time > 0
+
+def test_no_blocking_when_node3_has_room():
+    s, done = Scheduler(), []
+    n3 = LoadBalancerNode(3, 4, lambda: 2.0, capacity=15,
+                          departure_callback=done.append)
+    n2 = DPINode(2, 2, lambda: 1.0, route=lambda p: n3, balancer=n3)
+    for i in range(6):
+        n2.arrive(Packet(i, 0.0), s)
+    s.run()
+    assert len(done) == 6
+    assert n2.completions_blocked == 0
+    assert n3.get_statistics(s.current_time)["prob_full"] == 0.0
