@@ -55,3 +55,8 @@ NODE6_GAMMA_BETA = 5.0
 NODE7_SERVERS = 4
 NODE7_SERVICE_MIN = 2.0
 NODE7_SERVICE_MAX = 5.0
+
+
+# Replications (same seeds are reused for every design: CRN)
+N_REPLICATIONS = 8
+SEEDS = [11, 22, 33, 44, 55, 66, 77, 88]
