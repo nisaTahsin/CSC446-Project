@@ -1,24 +1,27 @@
-from sim.engine import Engine
+from scheduler import Scheduler
+
 
 def test_events_fire_in_time_order():
-    e, log = Engine(), []
-    e.schedule(5, log.append, "c")
-    e.schedule(1, log.append, "a")
-    e.schedule(3, log.append, "b")
-    e.run()
-    assert log == ["a", "b", "c"] and e.now == 5
+    s, log = Scheduler(), []
+    s.schedule(5, log.append, "c")
+    s.schedule(1, log.append, "a")
+    s.schedule(3, log.append, "b")
+    s.run()
+    assert log == ["a", "b", "c"] and s.current_time == 5
+
 
 def test_ties_fire_in_schedule_order():
-    e, log = Engine(), []
-    e.schedule(2, log.append, "first")
-    e.schedule(2, log.append, "second")
-    e.run()
+    s, log = Scheduler(), []
+    s.schedule(2, log.append, "first")
+    s.schedule(2, log.append, "second")
+    s.run()
     assert log == ["first", "second"]
 
+
 def test_cancel_and_until():
-    e, log = Engine(), []
-    ev = e.schedule(1, log.append, "x")
+    s, log = Scheduler(), []
+    ev = s.schedule(1, log.append, "x")
     ev.cancel()
-    e.schedule(10, log.append, "late")
-    e.run(until=5)
-    assert log == [] and e.now == 5
+    s.schedule(10, log.append, "late")
+    s.run(until=5)
+    assert log == [] and s.current_time == 5
