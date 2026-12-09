@@ -1,27 +1,19 @@
-from scheduler import Scheduler
-from sim.nodes.node1_ingress import Node1
-from sim.nodes.node4_cluster_a import Node4
+import config
+from sim.network import run_replication
+
 
 def main():
-    scheduler = Scheduler()
-    experiment_seed = 3
+    r = run_replication(seed=config.EXPERIMENT_SEED)
+    print(f"Throughput:   {r['throughput']:.4f} packets/ms")
+    print(f"Mean latency: {r['mean_latency']:.2f} ms")
+    print(f"P99 latency:  {r['p99_latency']:.2f} ms")
+    print(f"Node 3 full:  {r['node3_prob_full']:.4f} of the time")
+    print(f"Node 2 completions blocked: {r['node2_fraction_blocked']:.4f}")
+    print("\nnode  util    Lq       L        lambda   W")
+    for nid, st in r["nodes"].items():
+        print(f"{nid:>4}  {st['utilization']:.3f}  {st['Lq']:7.3f}  {st['L']:7.3f}  "
+              f"{st['arrival_rate']:.4f}  {st['W']:.2f}")
 
-    node1 = Node1(
-        scheduler = scheduler,
-        warmup_time = 1000, # placeholder warm up time until welch's implemented
-        measurement_duration = 48000,
-        baseline_rate = 0.4,
-        peak_rate = 0.7,
-        seed = experiment_seed
-    )
 
-    node4 = Node4 ( 
-        departure_callback = lambda packet: node7.arrive(packet, scheduler),
-        seed = experiment_seed
-    )
-
-    node1.start_arrivals()
-    scheduler.run(until=node1.end_time)
-    
 if __name__ == "__main__":
     main()
