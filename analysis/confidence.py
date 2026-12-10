@@ -1,6 +1,6 @@
 """Confidence intervals across independent replications."""
 import numpy as np
-from scipy import stats
+from analysis.tdist import t_critical
 
 
 def mean_ci(values, confidence=0.95):
@@ -10,5 +10,5 @@ def mean_ci(values, confidence=0.95):
     m = float(x.mean())
     if n < 2:
         return m, 0.0
-    t = stats.t.ppf(0.5 + confidence / 2, n - 1)
+    t = t_critical(n - 1, confidence)
     return m, float(t * x.std(ddof=1) / np.sqrt(n))
