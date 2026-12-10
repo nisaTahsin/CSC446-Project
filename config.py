@@ -76,13 +76,26 @@ SEEDS = [11, 22, 33, 44, 55, 66, 77, 88]
 # Welch warm-up pilot (see welch_warmup.py)
 WELCH_RESULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                  "welch_warmup.json")
-WELCH_PLOT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                               "welch_warmup.png")
 WELCH_PILOT_SEEDS = list(range(1001, 1011))   # kept disjoint from SEEDS
 WELCH_PILOT_HORIZON = 60000.0                 # ms; several times the expected warm-up
 WELCH_MIN_DEPARTURES_PER_WINDOW = 50          # sets the window length
-WELCH_TOLERANCE = 0.02                        # relative band around the plateau
 WELCH_WARMUP_MARGIN = 1.2                     # safety factor on the detected warm-up
+
+# Welch's method: primary settings
+WELCH_HALF_WIDTH_DIVISOR = 8                  # smoothing half-width = windows / this
+WELCH_TOLERANCE = 0.02                        # relative band around the plateau
+
+# Sensitivity grid: other settings checked on the same data
+WELCH_HALF_WIDTH_DIVISOR_OPTIONS = [16, 8, 4]
+WELCH_TOLERANCE_OPTIONS = [0.01, 0.02, 0.05]
+
+# MSER-5 cross-check
+WELCH_MSER_BATCH_SIZE = 5
+WELCH_MSER_SEARCH_FRACTION = 0.5              # search only the first half of the batches
+
+# Agreement checks (warnings only)
+WELCH_MAX_METHOD_GAP_FRACTION = 0.10          # Welch and MSER-5 disagreement, share of windows
+WELCH_MAX_SENSITIVITY_SPREAD_FRACTION = 0.10  # sensitivity spread, share of windows
 
 
 # Warm-up length, read from the Welch result file (placeholder 0.0 until it exists)
