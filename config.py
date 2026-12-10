@@ -3,17 +3,8 @@ import json
 import os
 
 # Time settings (milliseconds)
-# WARMUP_TIME is read from welch_warmup.json, which the Welch pilot writes.
-# Until that file exists, it falls back to 0.0.
+WARMUP_TIME = 0.0
 MEASUREMENT_DURATION = 48000
-
-def load_warmup_time_from_welch_result():
-    # Return the warm-up time saved by the Welch pilot, or 0.0 if no result exists yet
-    if not os.path.exists(WELCH_RESULT_PATH):
-        return 0.0
-    with open(WELCH_RESULT_PATH) as result_file:
-        return float(json.load(result_file)["warmup_time"])
-
 
 # Random seed
 EXPERIMENT_SEED = 3
@@ -72,31 +63,33 @@ NODE7_SERVICE_MAX = 5.0
 N_REPLICATIONS = 8
 SEEDS = [11, 22, 33, 44, 55, 66, 77, 88]
 
+# MSER-5 warm-up pilot
+MSER5_RESULT_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "mser5_warmup.json"
+)
 
-# Welch warm-up pilot (see welch_warmup.py)
-WELCH_RESULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                 "welch_warmup.json")
-WELCH_PILOT_SEEDS = list(range(1001, 1011))   # kept disjoint from SEEDS
-WELCH_PILOT_HORIZON = 60000.0                 # ms; several times the expected warm-up
-WELCH_MIN_DEPARTURES_PER_WINDOW = 50          # sets the window length
-WELCH_WARMUP_MARGIN = 1.2                     # safety factor on the detected warm-up
+# Seperate seeds for MSER-5 to avoid correlation with the main experiment seeds
+MSER5_PILOT_SEEDS = [101, 202, 303, 404, 505, 111, 222, 333, 444, 555]
+MSER5_PILOT_HORIZON = 60000.0  # ms
 
-# Welch's method: primary settings
-WELCH_HALF_WIDTH_DIVISOR = 8                  # smoothing half-width = windows / this
-WELCH_TOLERANCE = 0.02                        # relative band around the plateau
+MSER5_MIN_DEPARTURES_PER_WINDOW = 50
+MSER5_BATCH_SIZE = 5
 
-# Sensitivity grid: other settings checked on the same data
-WELCH_HALF_WIDTH_DIVISOR_OPTIONS = [16, 8, 4]
-WELCH_TOLERANCE_OPTIONS = [0.01, 0.02, 0.05]
+# Only search the first half of the batches
+MSER5_SEARCH_FRACTION = 0.5
 
-# MSER-5 cross-check
-WELCH_MSER_BATCH_SIZE = 5
-WELCH_MSER_SEARCH_FRACTION = 0.5              # search only the first half of the batches
-
-# Agreement checks (warnings only)
-WELCH_MAX_METHOD_GAP_FRACTION = 0.10          # Welch and MSER-5 disagreement, share of windows
-WELCH_MAX_SENSITIVITY_SPREAD_FRACTION = 0.10  # sensitivity spread, share of windows
+# Safety margin applied to detected warm-up
+MSER5_WARMUP_MARGIN = 1.2
 
 
-# Warm-up length, read from the Welch result file (placeholder 0.0 until it exists)
-WARMUP_TIME = load_warmup_time_from_welch_result()
+def load_warmup_time():
+    if not os.path.exists(MSER5_RESULT_PATH):
+        return 0.0
+
+    with open(MSER5_RESULT_PATH) as result_file:
+        return float(json.load(result_file)["warmup_time"])
+
+
+# Warm-up length, read from MSER-5 result file
+WARMUP_TIME = load_warmup_time()
