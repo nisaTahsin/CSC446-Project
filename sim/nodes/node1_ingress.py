@@ -1,13 +1,14 @@
 import math
 import random
 
+import config
 from sim.node import Node
 from sim.packet import Packet
 
 
 class Node1(Node):
     def __init__(self, scheduler, warmup_time=0, measurement_duration=None,
-                 baseline_rate=0.4, peak_rate=0.7, departure_callback=None, seed=None):
+                 baseline_rate=config.NODE1_BASELINE_RATE, peak_rate=config.NODE1_PEAK_RATE, departure_callback=None, seed=None):
         # separate streams so arrivals and service times never interleave (CRN)
         self.arrival_rng = random.Random(f"{seed}-arrivals")
         self.service_rng = random.Random(f"{seed}-service")
@@ -24,15 +25,15 @@ class Node1(Node):
 
         super().__init__(
             node_id=1,
-            servers=3,
+            servers=config.NODE1_SERVERS,
             service_dist=self.lognormal_service_times,
             departure_callback=departure_callback,
         )
 
     # lognormal service times with mean 4 ms and stddev 1.2 ms
     def lognormal_service_times(self):
-        mean = 4.0
-        stddev = 1.2
+        mean = config.NODE1_SERVICE_MEAN  # mean = 4.0
+        stddev = config.NODE1_SERVICE_STDDEV
         sigma2 = math.log((stddev / mean) ** 2 + 1.0)
         mu = math.log(mean) - sigma2 / 2.0
         return self.service_rng.lognormvariate(mu, math.sqrt(sigma2))

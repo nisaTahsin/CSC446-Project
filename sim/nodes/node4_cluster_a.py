@@ -1,5 +1,6 @@
 import random
 
+import config
 from sim.node import Node
 
 class Node4(Node):
@@ -8,7 +9,7 @@ class Node4(Node):
         
         super().__init__(
             node_id = 4,
-            servers = 5,
+            servers = config.NODE4_SERVERS,
             service_dist = self.weibull_service_times,
             departure_callback = departure_callback
         )
