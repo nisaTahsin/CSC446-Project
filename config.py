@@ -1,8 +1,19 @@
 # Simulation configuration
+import json
+import os
 
 # Time settings (milliseconds)
-WARMUP_TIME = 1000       # Placeholder until Welch's method is implemented
+# WARMUP_TIME is read from welch_warmup.json, which the Welch pilot writes.
+# Until that file exists, it falls back to 0.0.
 MEASUREMENT_DURATION = 48000
+
+def load_warmup_time_from_welch_result():
+    # Return the warm-up time saved by the Welch pilot, or 0.0 if no result exists yet
+    if not os.path.exists(WELCH_RESULT_PATH):
+        return 0.0
+    with open(WELCH_RESULT_PATH) as result_file:
+        return float(json.load(result_file)["warmup_time"])
+
 
 # Random seed
 EXPERIMENT_SEED = 3
@@ -60,3 +71,19 @@ NODE7_SERVICE_MAX = 5.0
 # Replications (same seeds are reused for every design: CRN)
 N_REPLICATIONS = 8
 SEEDS = [11, 22, 33, 44, 55, 66, 77, 88]
+
+
+# Welch warm-up pilot (see welch_warmup.py)
+WELCH_RESULT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                 "welch_warmup.json")
+WELCH_PLOT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "welch_warmup.png")
+WELCH_PILOT_SEEDS = list(range(1001, 1011))   # kept disjoint from SEEDS
+WELCH_PILOT_HORIZON = 60000.0                 # ms; several times the expected warm-up
+WELCH_MIN_DEPARTURES_PER_WINDOW = 50          # sets the window length
+WELCH_TOLERANCE = 0.02                        # relative band around the plateau
+WELCH_WARMUP_MARGIN = 1.2                     # safety factor on the detected warm-up
+
+
+# Warm-up length, read from the Welch result file (placeholder 0.0 until it exists)
+WARMUP_TIME = load_warmup_time_from_welch_result()
