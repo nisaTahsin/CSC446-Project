@@ -1,0 +1,25 @@
+{
+  "method": "MSER-5",
+  "warmup_time": 8000.0,
+  "detected_warmup": 4000.0,
+  "truncation_window_index": 40,
+  "batch_size": 5,
+  "search_fraction": 0.5,
+  "window_length_ms": 100.0,
+  "number_of_windows": 600,
+  "horizon_relative_difference": 0.004751798017470022,
+  "pilot_seeds": [
+    101,
+    202,
+    303,
+    404,
+    505,
+    111,
+    222,
+    333,
+    444,
+    555
+  ],
+  "pilot_horizon_ms": 60000.0,
+  "safety_margin": 2.0
+}
