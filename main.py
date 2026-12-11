@@ -1,17 +1,13 @@
-import json
-import os
-import sys
-
 import config
 from sim.network import run_replication
-from mser5_warmup import run_mser5_pilot
+
 
 def main():
-    # Run the MSER-5 warm-up pilot to determine the warm-up time
-    run_mser5_pilot()
-    warmup_time = config.WARMUP_TIME
-
-    r = run_replication(seed=config.EXPERIMENT_SEED, warmup=warmup_time, duration=config.MEASUREMENT_DURATION)
+    # Warm-up comes from config.WARMUP_TIME (MSER-5 result file, with a floor).
+    # To redo the pilot:  python -m experiments.run_warmup
+    r = run_replication(seed=config.EXPERIMENT_SEED, warmup=config.WARMUP_TIME,
+                        duration=config.MEASUREMENT_DURATION)
+    print(f"Warm-up used: {config.WARMUP_TIME:.0f} ms")
     print(f"Throughput:   {r['throughput']:.4f} packets/ms")
     print(f"Mean latency: {r['mean_latency']:.2f} ms")
     print(f"P99 latency:  {r['p99_latency']:.2f} ms")

@@ -91,5 +91,7 @@ def load_warmup_time():
         return float(json.load(result_file)["warmup_time"])
 
 
-# Warm-up length, read from MSER-5 result file
-WARMUP_TIME = load_warmup_time()
+# Warm-up: MSER-5 pilot result, but never below a conservative floor.
+# MSER-5 found no detectable bias; an earlier Welch pilot flattened at about 4.5-5.5 s.
+WARMUP_FLOOR = 6000.0  # ms
+WARMUP_TIME = max(load_warmup_time(), WARMUP_FLOOR)
