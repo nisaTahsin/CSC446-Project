@@ -4,4 +4,3 @@ __pycache__/
 .venv/
 results/*
 !results/figures/
-mser5_warmup.json
