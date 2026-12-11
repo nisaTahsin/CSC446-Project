@@ -6,20 +6,10 @@ import config
 from sim.network import run_replication
 from mser5_warmup import run_mser5_pilot
 
-# If warmup time has previously been saved, read that instead of running pilot again
-def read_saved_warmup_time():
-    if not os.path.exists(config.MSER5_RESULT_PATH):
-        return None
-
-    with open(config.MSER5_RESULT_PATH) as result_file:
-        return float(json.load(result_file)["warmup_time"])
-
 def main():
     # Run the MSER-5 warm-up pilot to determine the warm-up time
-    warmup_time = read_saved_warmup_time()
-    if warmup_time is None:
-        run_mser5_pilot()
-        warmup_time = config.WARMUP_TIME
+    run_mser5_pilot()
+    warmup_time = config.WARMUP_TIME
 
     r = run_replication(seed=config.EXPERIMENT_SEED, warmup=warmup_time, duration=config.MEASUREMENT_DURATION)
     print(f"Throughput:   {r['throughput']:.4f} packets/ms")
