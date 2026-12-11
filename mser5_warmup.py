@@ -208,6 +208,17 @@ def run_mser5_pilot():
         config.MSER5_WARMUP_MARGIN / 100.0
     ) * 100.0
 
+    # Update config for the current Python process
+    config.WARMUP_TIME = warmup_time_ms
+
+    print(f"Detected warm-up: {detected_warmup_ms:.2f} ms")
+    if warmup_time_ms < 6000.0:
+        config.WARMUP_TIME = 6000.0
+        warmup_time_ms = 6000.0
+        print(f"Safety-adjusted warm-up: {config.WARMUP_TIME:.2f} ms")
+    
+    else: print(f"Safety-adjusted warm-up: {warmup_time_ms:.2f} ms")
+
     # Prepare results
     result = {
         "method": "MSER-5",
@@ -223,15 +234,10 @@ def run_mser5_pilot():
         "pilot_horizon_ms": config.MSER5_PILOT_HORIZON,
         "safety_margin": config.MSER5_WARMUP_MARGIN
     }
-
+    
     # Save the result
     with open(config.MSER5_RESULT_PATH, "w") as result_file:
         json.dump(result, result_file, indent=2)
-
-    # Update config for the current Python process
-    config.WARMUP_TIME = warmup_time_ms
-
-    print(f"Detected warm-up: {detected_warmup_ms:.2f} ms")
-    print(f"Safety-adjusted warm-up: {warmup_time_ms:.2f} ms")
+    
 
     return result
