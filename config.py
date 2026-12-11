@@ -1,3 +1,4 @@
+# Owner: Nisa
 # Simulation configuration
 import json
 import os

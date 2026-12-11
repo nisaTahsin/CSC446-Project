@@ -1,4 +1,4 @@
-"""Node 5: GPU Cluster B (G/G/3, Erlang-3).  Owner: <name>"""
+"""Node 5: GPU Cluster B (G/G/3, Erlang-3).  Owner: Rahma"""
 import config
 from sim.node import Node
 

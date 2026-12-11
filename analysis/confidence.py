@@ -1,3 +1,4 @@
+# Owner: Rahma
 """Confidence intervals across independent replications."""
 import numpy as np
 from analysis.tdist import t_critical

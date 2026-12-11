@@ -1,4 +1,4 @@
-"""Wires the 8 nodes together and runs one replication.  Owner: <name>
+"""Wires the 8 nodes together and runs one replication.  Owner: Rahma
 
 Topology:
   1 -> 2 -(90%)-> 3 -(60%)-> 4 -> 7 -> 8

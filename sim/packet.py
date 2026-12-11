@@ -1,3 +1,4 @@
+# Owner: Nisa
 class Packet:
     def __init__(self, packet_id, arrival_time):
         self.packet_id = packet_id

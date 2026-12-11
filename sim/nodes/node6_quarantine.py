@@ -1,3 +1,4 @@
+# Owner: Nisa
 import random
 
 import config

@@ -1,3 +1,4 @@
+# Owner: Nisa
 import numpy as np
 
 from analysis.tdist import t_critical, two_sided_p

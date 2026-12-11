@@ -1,3 +1,4 @@
+# Owner: Nisa
 # Sink does not have serveres or service time, so generic Node code cannot be used
 
 class Node8:

@@ -1,4 +1,4 @@
-"""Node 3: finite-buffer load balancer (M/G/s/K).  Owner: <name>
+"""Node 3: finite-buffer load balancer (M/G/s/K).  Owner: Rahma
 
 K counts every packet in the node (in service + waiting). Upstream nodes must
 call has_room() before sending; if the node is full they hold the packet

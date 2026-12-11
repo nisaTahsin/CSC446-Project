@@ -1,3 +1,4 @@
+# Owner: Rahma
 """Verify Node 3 blocking by shrinking Node 3 until Node 2 is forced to block.
 
 Baseline never blocks (max inflow to Node 3 is under 1.0/ms vs. 1.71/ms capacity).

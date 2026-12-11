@@ -1,3 +1,4 @@
+# Owner: Rahma
 """Student t-distribution using only math + numpy (no scipy)."""
 import math
 import numpy as np

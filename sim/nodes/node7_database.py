@@ -1,4 +1,4 @@
-"""Node 7: Database ingestion (G/G/4, Uniform).  Owner: <name>"""
+"""Node 7: Database ingestion (G/G/4, Uniform).  Owner: Rahma"""
 import config
 from sim.node import Node
 

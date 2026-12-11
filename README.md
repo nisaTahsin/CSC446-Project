@@ -1,12 +1,12 @@
 # CSC446 Project: Edge-to-Core Network Pipeline Simulation
 
-Discrete-event simulation (DES), written from scratch in Python, of an 8-node
-distributed packet-processing network. It covers NHPP arrivals, packet
-filtering, a finite-buffer load balancer with manufacturing blocking,
-warm-up detection (Welch), and a capacity-planning study that uses common
-random numbers (CRN) and paired t-tests.
+Discrete-event simulation, written from scratch in Python, of an 8-node
+distributed packet-processing network: NHPP arrivals, packet filtering, a
+finite-buffer load balancer with manufacturing blocking, MSER-5 warm-up
+detection, 95% confidence intervals across independent replications, Little's
+Law verification, and a capacity-planning study (CRN + paired t-tests).
 
-## Network topology
+## Network Topology
 
 ```
 Node 1 Ingress -> Node 2 DPI -+-(90%)-> Node 3 Load Balancer -+-(60%)-> Node 4 Cluster A -+
@@ -28,21 +28,27 @@ Node 1 Ingress -> Node 2 DPI -+-(90%)-> Node 3 Load Balancer -+-(60%)-> Node 4 C
 ## Repository Layout
 
 ```
-config.py          all parameters, seeds, and upgrade scenarios
-sim/               simulation engine, packets, distributions, queue class, nodes
-  engine.py        event scheduler and simulation clock (heapq)
-  packet.py        Packet class
-  distributions.py service-time generators
-  queue_node.py    generic multi-server queue with time-weighted stats
-  rng.py           independent random streams (SeedSequence) for CRN
-  network.py       wires the nodes together and runs one replication
-  nodes/           node1 ... node8 configuration and routing
-analysis/          metrics, Little's Law, Welch, confidence intervals, t-tests
-experiments/       scripts that produce the results
-tests/             unit and verification tests
-reference/         course sample code (M/M/1), not used by the simulation
-results/           generated output (figures are committed, the rest is ignored)
-report/            technical report
+config.py            all parameters, seeds, warm-up settings
+main.py              runs the warm-up pilot, then one replication with a per-node table
+scheduler.py         event scheduler and simulation clock (heapq)
+mser5_warmup.py      MSER-5 warm-up pilot (writes mser5_warmup.json)
+conftest.py          puts the repo root on sys.path for pytest
+sim/
+  node.py            generic multi-server queue with time-weighted statistics
+  packet.py          Packet class
+  network.py         wires the nodes together, runs one replication
+  nodes/             Node 1-8 (Nodes 2 and 3 implement blocking)
+analysis/
+  confidence.py      95% t-based confidence intervals
+  tdist.py           Student t distribution (math + numpy only)
+  ttest.py           paired t-test
+  littles_law.py     Little's Law check (L = lambda * W)
+experiments/
+  run_baseline.py        8 replications, CIs, Little's Law per node
+  run_blocking_demo.py   shrinks Node 3 to verify the blocking mechanism
+  run_upgrades.py        +2 server designs, CRN, paired t-tests
+tests/               pytest suite
+reference/           course sample code (M/M/1), not used by the simulation
 ```
 
 ## Setup
@@ -58,29 +64,15 @@ pip install -r requirements.txt
 Run everything from the repository root.
 
 ```bash
-# 1. Determine the warm-up period (Welch's method)
-python -m experiments.run_welch
-
-# 2. Baseline: 8 independent replications x 48 s after warm-up, 95% CIs
-python -m experiments.run_baseline
-
-# 3. Capacity planning: proposed upgrade vs 3 alternatives (CRN, paired t-tests)
-python -m experiments.run_upgrades
+python main.py                              # warm-up pilot + one replication
+python -m experiments.run_baseline          # 8 replications with 95% CIs
+python -m experiments.run_blocking_demo     # Node 3 blocking verification
+python -m experiments.run_upgrades          # capacity planning, paired t-tests
+python -m pytest                            # tests
 ```
 
-Outputs are written to `results/`. All parameters live in `config.py`.
-
-## Tests
-
-```bash
-pytest
-```
-
-The tests check:
-- the event scheduler's ordering
-- each distribution's sample mean and variance against theory
-- the generic queue against M/M/s (Erlang C) and M/M/s/K (Erlang B)
-- that Node 3 blocking actually blocks Node 2 when the buffer is shrunk
+All parameters live in `config.py`. `main.py` re-runs the MSER-5 pilot and
+rewrites `mser5_warmup.json`.
 
 ## Modelling Assumptions
 
@@ -88,39 +80,89 @@ The tests check:
   distribution itself, converted to the underlying normal's parameters.
 - **Erlang-3 (Node 5):** 8 ms is the total mean (each phase has mean 8/3 ms).
 - **Weibull and Gamma:** the first parameter is shape, the second is scale.
-- **Node 3 capacity:** K = 15 counts all packets in the node (in service plus waiting).
-- **Blocking:** a Node 2 core that finishes service keeps its packet and stays
-  busy until Node 3 has a free slot. Blocked cores release in FIFO order.
-- **Node 6 routing:** quarantined packets go to Node 7, as in the specification.
-- **Node 1 arrivals:** NHPP generated by thinning. TODO: document the chosen rate function.
-- **CRN:** each packet's service time at each node is drawn at creation from
-  per-node streams, and every design uses the same 8 seeds.
+- **Node 1 arrivals (NHPP):** generated by thinning. The rate is the baseline
+  (0.4/ms) during warm-up, ramps linearly to the peak (0.7/ms) over the first
+  half of the measurement window, holds for the next quarter, and ramps back
+  down over the last quarter. Node 1 saturates at 0.75/ms.
+- **Node 3 capacity:** K = 15 counts every packet in the node (in service plus waiting).
+- **Blocking:** a Node 2 core that finishes a packet bound for a full Node 3
+  keeps the packet and stays busy until a slot opens. Blocked cores release in
+  FIFO order. Node 6 routes to Node 7 as written in the specification, so
+  only Node 2 blocks.
+- **Node 2 statistics:** blocked packets count in L, and blocked time counts in
+  W. Utilization is reported with and without blocked time.
+- **Warm-up:** MSER-5 on 10 pilot replications at the baseline arrival rate.
+  MSER-5 detected no measurable initialization bias, so a conservative 6000 ms
+  floor is applied (the system starts empty, and the cost is about 2% of a run's length).
+- **CRN:** every design uses the same 8 seeds, and each node and the arrival
+  process have their own random stream. Service times are drawn when service
+  starts, so adding a server can shift which packet receives which draw; the
+  pairing is therefore strong but not perfectly synchronized.
 - **Libraries:** all random variates come from Python's `random` and numpy.
-  The t-distribution (CI critical values, p-values) is implemented in
-  `analysis/tdist.py` using only `math` and numpy.
+  The t distribution is implemented in `analysis/tdist.py` with `math` and numpy only.
+
+## Results Summary
+
+Baseline (8 replications, 95% CI):
+
+| Metric | Value |
+|---|---|
+| Throughput | 0.5867 +/- 0.0016 packets/ms |
+| Mean latency | 25.72 +/- 0.58 ms |
+| P99 latency | 69.65 +/- 3.75 ms |
+| Node 3 probability full | 0 |
+| Node 2 completions blocked | 0 |
+
+Little's Law holds at all 7 nodes in the baseline (difference within 0.02%).
+
+**Blocking.** Node 3 never blocks at the specified parameters: it serves about
+1.71 packets/ms, while at most 0.675/ms can reach it (Node 1 saturates at
+0.75/ms, and 90% of its output goes to Node 3). The blocking mechanism was
+verified by shrinking Node 3 (`run_blocking_demo`):
+
+| Scenario | Node 3 full | Node 2 blocked | Node 2 Little's Law diff |
+|---|---|---|---|
+| K=15, 4 threads (baseline) | 0% | 0% | 0.00% |
+| K=3, 2 threads | 20.7% | 15.9% | 0.00% |
+| K=2, 2 threads | 45.4% | 36.7% | 0.00% |
+| K=15, 1 thread (overloaded, unstable) | 83.2% | 71.3% | 8.97% |
+
+The overloaded row is non-stationary (Node 2's queue grows throughout the
+run), so Little's Law does not apply there.
+
+**Bottleneck.** Node 1 has the highest utilization (0.78) and the longest
+queue. Node 6 has the longest delay (about 21.6 ms in the node against a 10 ms
+mean service time). It handles only 10% of packets, but a single server makes
+quarantined packets the slowest ones.
+
+**Capacity planning** (+2 servers, same 8 seeds, paired t-tests against the
+proposed design, Bonferroni-adjusted; d = alternative - proposed):
+
+| Design | P99 latency (ms) | Mean d (ms) | Verdict |
+|---|---|---|---|
+| No upgrade | 69.65 +/- 3.75 | n/a | n/a |
+| **Proposed: +1 Node 1, +1 Node 6** | **41.51 +/- 0.47** | n/a | n/a |
+| Alt 1: +1 Node 1, +1 Node 5 | 60.54 +/- 3.26 | 19.03 | proposed better (p < 0.0001) |
+| Alt 2: +1 Node 1, +1 Node 2 | 59.18 +/- 3.24 | 17.66 | proposed better (p < 0.0001) |
+| Alt 3: +2 Node 1 | 60.27 +/- 3.16 | 18.75 | proposed better (p < 0.0001) |
+
+Node 6 is the P99 bottleneck: adding a quarantine thread cuts P99 by about
+28 ms, while spending both cores elsewhere only buys about 9 to 10 ms.
 
 ## Who Implemented What
 
 | Component | Owner |
 |---|---|
-| `sim/scheduler.py`, `sim/packet.py` | |
-| `sim/nodes/node1` to `node4` (incl. Node 3 blocking, NHPP arrivals) | |
-| `sim/nodes/node5` to `node8` | |
-| `sim/queue_node.py`, `sim/distributions.py`, `sim/rng.py`, `config.py` | |
-| `sim/network.py` | |
-| `analysis/` (metrics, Little's Law, Welch, CIs, t-tests) | |
-| `experiments/` | |
-| `tests/` | |
-| `report/` | |
+| `scheduler.py`, `sim/network.py` | Rahma |
+| `sim/node.py`, `sim/packet.py` | Nisa |
+| Nodes 2, 3, 5, 7 (`sim/nodes/`) | Rahma |
+| Nodes 4, 6, 8 (`sim/nodes/`) | Nisa |
+| Node 1 (`sim/nodes/node1_ingress.py`) | Nisa (bug fixes: Rahma) |
+| `config.py`, `main.py`, `mser5_warmup.py` | Nisa |
+| `analysis/confidence.py`, `tdist.py`, `littles_law.py` | Rahma |
+| `analysis/ttest.py`, `experiments/run_upgrades.py` | Nisa |
+| `experiments/run_baseline.py`, `run_blocking_demo.py` | Rahma |
+| `tests/` | Rahma |
+| Report | Both |
 
 Each source file also has an owner comment in its header.
-
-## Status
-
-- [x] Project skeleton
-- [x] Event scheduler
-- [x] Generic queue class and distributions
-- [x] Nodes 1 to 8 and network wiring
-- [ ] Warm-up analysis, baseline run, Little's Law
-- [ ] Upgrade experiments and paired t-tests
-- [ ] Report

@@ -1,4 +1,4 @@
-"""Node 2: DPI / firewall with manufacturing blocking.  Owner: <name>
+"""Node 2: DPI / firewall with manufacturing blocking.  Owner: Rahma
 
 route(packet) must return the destination node object (Node 3 or Node 6).
 A core that finishes a packet bound for a full Node 3 keeps the packet and

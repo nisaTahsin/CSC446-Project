@@ -1,4 +1,4 @@
-"""Event scheduler / simulation clock.  Owner: <name>
+"""Event scheduler / simulation clock.  Owner: Rahma
 
 The engine keeps a min-heap of future events. run() repeatedly pops the
 earliest one, jumps the clock to its time, and calls its callback.

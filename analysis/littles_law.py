@@ -1,3 +1,4 @@
+# Owner: Rahma
 """Little's Law check (L = lambda * W) per node."""
 from analysis.confidence import mean_ci
 
