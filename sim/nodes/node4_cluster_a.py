@@ -17,4 +17,4 @@ class Node4(Node):
 
     # generates weibull distribution service times with shape 1.5, scale 6ms
     def weibull_service_times(self):
-        return self.rng.weibullvariate(6, 1.5)
+        return self.rng.weibullvariate(config.NODE4_WEIBULL_BETA, config.NODE4_WEIBULL_ALPHA)
