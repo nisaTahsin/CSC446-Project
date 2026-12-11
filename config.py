@@ -80,7 +80,7 @@ MSER5_BATCH_SIZE = 5
 MSER5_SEARCH_FRACTION = 0.5
 
 # Safety margin applied to detected warm-up
-MSER5_WARMUP_MARGIN = 2.0
+MSER5_WARMUP_MARGIN = 1.5
 
 
 def load_warmup_time():

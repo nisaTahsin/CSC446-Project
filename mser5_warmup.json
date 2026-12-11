@@ -1,13 +1,13 @@
 {
   "method": "MSER-5",
-  "warmup_time": 8000.0,
-  "detected_warmup": 4000.0,
-  "truncation_window_index": 40,
+  "warmup_time": 14400.0,
+  "detected_warmup": 9545.454545454546,
+  "truncation_window_index": 105,
   "batch_size": 5,
   "search_fraction": 0.5,
-  "window_length_ms": 100.0,
-  "number_of_windows": 600,
-  "horizon_relative_difference": 0.004751798017470022,
+  "window_length_ms": 90.9090909090909,
+  "number_of_windows": 660,
+  "horizon_relative_difference": 0.0014798570795646845,
   "pilot_seeds": [
     101,
     202,
@@ -21,5 +21,5 @@
     555
   ],
   "pilot_horizon_ms": 60000.0,
-  "safety_margin": 2.0
+  "safety_margin": 1.5
 }

@@ -142,16 +142,10 @@ def check_pilot_horizon(averaged_window_means):
         abs(second_half_mean)
     )
 
-    print(
-        f"Pilot horizon relative difference: "
-        f"{relative_difference:.2%}"
-    )
-
     return relative_difference
 
 # Runs the MSER-5 warm-up pilot and saves the results to a JSON file.
 def run_mser5_pilot():
-    print("\nStarting MSER-5 warm-up pilot...\n")
 
     window_length_ms = (
         config.MSER5_MIN_DEPARTURES_PER_WINDOW /
@@ -161,11 +155,6 @@ def run_mser5_pilot():
     number_of_windows = int(
         config.MSER5_PILOT_HORIZON // window_length_ms
     )
-
-    print(f"Pilot replications: {len(config.MSER5_PILOT_SEEDS)}")
-    print(f"Pilot horizon: {config.MSER5_PILOT_HORIZON:.0f} ms")
-    print(f"Window length: {window_length_ms:.2f} ms")
-    print(f"Number of windows: {number_of_windows}")
 
     # Run each pilot replication
     window_means_by_replication = np.array([
@@ -242,10 +231,7 @@ def run_mser5_pilot():
     # Update config for the current Python process
     config.WARMUP_TIME = warmup_time_ms
 
-    print("\nMSER-5 pilot completed.")
-    print(f"Truncation window: {truncation_window_index}")
     print(f"Detected warm-up: {detected_warmup_ms:.2f} ms")
     print(f"Safety-adjusted warm-up: {warmup_time_ms:.2f} ms")
-    print(f"Results saved to: {config.MSER5_RESULT_PATH}\n")
 
     return result

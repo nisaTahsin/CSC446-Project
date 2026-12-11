@@ -1,5 +1,4 @@
-
-"""Capacity planning: paired t-tests of +2-server upgrade designs (CRN).
+"""Paired t-tests of +2-server upgrade designs (CRN).
 
 d = alternative - proposed on P99 latency.
   d > 0  -> proposed design has LOWER P99 (better)
@@ -8,7 +7,7 @@ d = alternative - proposed on P99 latency.
 Bonferroni-adjusted confidence intervals are used for the family
 of comparisons against the proposed design.
 
-Run from the repo root: python -m experiments.run_upgrades
+Run from the repo root: python3 -m experiments.run_upgrades
 """
 
 import csv
@@ -25,15 +24,15 @@ from sim.network import run_replication
 # Experiment settings
 ALPHA = 0.05
 REFERENCE = "No upgrade (reference)"
-PROPOSED = "Proposed: +1 N1, +1 N6"
+PROPOSED = "Proposed: +1 Node 1, +1 Node 6"
 
 # Each design maps node_id -> number of additional servers.
 DESIGNS = {
     REFERENCE: {},
     PROPOSED: {1: 1, 6: 1},
-    "Alt 1: +1 N1, +1 N5": {1: 1, 5: 1},
-    "Alt 2: +1 N1, +1 N2": {1: 1, 2: 1},
-    "Alt 3: +2 N1": {1: 2},
+    "Alt 1: +1 Node 1, +1 Node 5": {1: 1, 5: 1},
+    "Alt 2: +1 Node 1, +1 Node 2": {1: 1, 2: 1},
+    "Alt 3: +2 Node 1": {1: 2},
 }
 
 
