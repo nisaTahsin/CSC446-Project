@@ -158,7 +158,7 @@ Node 6 is the P99 bottleneck: adding a quarantine thread cuts P99 by about
 | `sim/node.py`, `sim/packet.py` | Nisa |
 | Nodes 2, 3, 5, 7 (`sim/nodes/`) | Rahma |
 | Nodes 4, 6, 8 (`sim/nodes/`) | Nisa |
-| Node 1 (`sim/nodes/node1_ingress.py`) | Nisa (bug fixes: Rahma) |
+| Node 1 (`sim/nodes/node1_ingress.py`) | Nisa |
 | `config.py`, `main.py`, `mser5_warmup.py` | Nisa |
 | `analysis/confidence.py`, `tdist.py`, `littles_law.py` | Rahma |
 | `analysis/ttest.py`, `experiments/run_upgrades.py` | Nisa |
