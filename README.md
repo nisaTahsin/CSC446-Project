@@ -64,11 +64,12 @@ pip install -r requirements.txt
 Run everything from the repository root.
 
 ```bash
-python main.py                              # warm-up pilot + one replication
-python -m experiments.run_baseline          # 8 replications with 95% CIs
-python -m experiments.run_blocking_demo     # Node 3 blocking verification
-python -m experiments.run_upgrades          # capacity planning, paired t-tests
-python -m pytest                            # tests
+python main.py                                                      # warm-up pilot + one replication
+python -m experiments.run_baseline                                  # 8 replications with 95% CIs
+python -m experiments.run_blocking_demo                             # Node 3 blocking verification
+python -m experiments.run_upgrades                                  # capacity planning, paired t-tests
+python -m pytest                                                    # tests
+python -m experiments.report_tables > results/report_tables.md      # runs all tests and outputs tables of results under results folder
 ```
 
 All parameters live in `config.py`. `main.py` re-runs the MSER-5 pilot and
